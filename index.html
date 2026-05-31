@@ -1,0 +1,1499 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data Preparation</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #0e1117;
+        --page: #f5f2ee;
+        --surface: #ffffff;
+        --mid: #2b3445;
+        --muted: #6b7692;
+        --border: rgba(0, 0, 0, 0.09);
+
+        --blue: #1a56e8;
+        --teal: #0ba89a;
+        --amber: #e8920a;
+        --red: #dc3545;
+        --green: #198754;
+        --purple: #6f42c1;
+
+        --do-bg: #f0faf4;
+        --do-text: #0f5132;
+        --do-bdr: #0ba89a;
+        --dont-bg: #fff2f2;
+        --dont-text: #7f1d1d;
+        --dont-bdr: #dc3545;
+
+        --font-display: "Instrument Serif", Georgia, serif;
+        --font-body: "Outfit", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: var(--page);
+        font-family: var(--font-body);
+        color: var(--ink);
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      /* ─── NAV ─── */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 0 32px;
+        display: flex;
+        align-items: center;
+        gap: 0;
+        height: 52px;
+        overflow-x: auto;
+      }
+      .nav-brand {
+        font-family: var(--font-display);
+        font-size: 17px;
+        color: var(--blue);
+        white-space: nowrap;
+        margin-right: 28px;
+        flex-shrink: 0;
+      }
+      .nav a {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--muted);
+        text-decoration: none;
+        padding: 0 14px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        border-bottom: 2px solid transparent;
+        white-space: nowrap;
+        transition:
+          color 0.15s,
+          border-color 0.15s;
+      }
+      .nav a:hover {
+        color: var(--blue);
+        border-color: var(--blue);
+      }
+
+      /* ─── HERO ─── */
+      .hero {
+        background: var(--mid);
+        color: white;
+        padding: 72px 32px 64px;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            ellipse at 80% 50%,
+            rgba(26, 86, 232, 0.25) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse at 20% 80%,
+            rgba(11, 168, 154, 0.15) 0%,
+            transparent 50%
+          );
+      }
+      .hero-inner {
+        max-width: 800px;
+        margin: 0 auto;
+        position: relative;
+      }
+      .hero-label {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 3px;
+        color: var(--teal);
+        text-transform: uppercase;
+        margin-bottom: 16px;
+        display: block;
+      }
+      .hero h1 {
+        font-family: var(--font-display);
+        font-size: clamp(36px, 6vw, 60px);
+        font-weight: 400;
+        line-height: 1.1;
+        margin-bottom: 20px;
+        letter-spacing: -0.5px;
+      }
+      .hero h1 em {
+        color: #7dd3fc;
+        font-style: italic;
+      }
+      .hero-desc {
+        font-size: 17px;
+        color: rgba(255, 255, 255, 0.65);
+        max-width: 560px;
+        line-height: 1.7;
+        margin-bottom: 32px;
+      }
+      .hero-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        font-size: 12px;
+        font-weight: 500;
+        padding: 5px 14px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: rgba(255, 255, 255, 0.75);
+      }
+
+      /* ─── LAYOUT ─── */
+      .page {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* ─── SECTION ─── */
+      .section {
+        padding: 56px 0 16px;
+      }
+      .section-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--blue);
+        margin-bottom: 8px;
+        display: block;
+      }
+      .section-title {
+        font-family: var(--font-display);
+        font-size: 32px;
+        font-weight: 400;
+        color: var(--ink);
+        margin-bottom: 8px;
+        letter-spacing: -0.3px;
+      }
+      .section-sub {
+        font-size: 15px;
+        color: var(--muted);
+        margin-bottom: 36px;
+        max-width: 580px;
+        line-height: 1.65;
+      }
+
+      /* ─── PIPELINE ─── */
+      .pipeline {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 0;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        margin-bottom: 16px;
+      }
+      @media (max-width: 900px) {
+        .pipeline {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      @media (max-width: 500px) {
+        .pipeline {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .pipe-step {
+        background: var(--surface);
+        padding: 22px 14px 18px;
+        border-right: 1px solid var(--border);
+        position: relative;
+        text-align: center;
+        transition: background 0.15s;
+      }
+      .pipe-step:last-child {
+        border-right: none;
+      }
+      .pipe-step:hover {
+        background: #f8faff;
+      }
+      .pipe-num {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #eef2ff;
+        color: var(--blue);
+        font-size: 9px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .pipe-icon {
+        font-size: 22px;
+        margin-bottom: 10px;
+        display: block;
+      }
+      .pipe-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+      .pipe-desc {
+        font-size: 11px;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+
+      /* ─── FORMULA ROW ─── */
+      .formula-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 8px;
+      }
+      @media (max-width: 640px) {
+        .formula-row {
+          grid-template-columns: 1fr;
+        }
+      }
+      .formula-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px 20px;
+      }
+      .formula-label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+      .formula-main {
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--blue);
+        margin-bottom: 8px;
+      }
+      .formula-desc {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      /* ─── HIGHLIGHT BOX ─── */
+      .highlight-box {
+        background: #eef4ff;
+        border-left: 4px solid var(--blue);
+        border-radius: 0 10px 10px 0;
+        padding: 14px 18px;
+        font-size: 13.5px;
+        color: #1e3a5f;
+        line-height: 1.65;
+        margin-bottom: 8px;
+      }
+      .highlight-box.teal {
+        background: #f0faf8;
+        border-left-color: var(--teal);
+        color: #0f3d38;
+      }
+      .highlight-box.amber {
+        background: #fffbeb;
+        border-left-color: var(--amber);
+        color: #78350f;
+      }
+
+      /* ─── WHEN TABLE ─── */
+      .when-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+        margin-bottom: 8px;
+      }
+      .when-table th {
+        text-align: left;
+        padding: 10px 14px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: var(--muted);
+        border-bottom: 2px solid var(--border);
+      }
+      .when-table td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      .when-table tr:last-child td {
+        border-bottom: none;
+      }
+      .when-table tr:hover td {
+        background: #f8faff;
+      }
+      .col-label {
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .col-muted {
+        color: var(--muted);
+      }
+      .col-red {
+        color: #991b1b;
+        font-size: 12px;
+      }
+      .col-teal {
+        color: var(--teal);
+        font-weight: 600;
+        font-size: 12px;
+      }
+      .col-blue {
+        color: var(--blue);
+        font-weight: 600;
+        font-size: 12px;
+      }
+
+      /* ─── ERRORS GRID / CARDS ─── */
+      .errors-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 14px;
+        margin-bottom: 8px;
+      }
+      .error-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px;
+        transition:
+          box-shadow 0.15s,
+          border-color 0.15s;
+      }
+      .error-card:hover {
+        border-color: var(--blue);
+        box-shadow: 0 4px 16px rgba(26, 86, 232, 0.08);
+      }
+      .error-num {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--blue);
+        font-weight: 600;
+        margin-bottom: 8px;
+        display: block;
+      }
+      .error-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink);
+        margin-bottom: 6px;
+      }
+      .error-desc {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.55;
+        margin-bottom: 10px;
+      }
+      .error-fix {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--teal);
+        display: flex;
+        align-items: flex-start;
+        gap: 5px;
+      }
+      .error-fix::before {
+        content: "→";
+        flex-shrink: 0;
+      }
+
+      /* ─── CHECKLIST ─── */
+      .checklist-wrap {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        margin-bottom: 8px;
+      }
+      .checklist-head {
+        background: var(--mid);
+        padding: 16px 24px;
+        color: white;
+      }
+      .checklist-head h3 {
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 400;
+        margin-bottom: 3px;
+      }
+      .checklist-head p {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.55);
+      }
+      .checklist-body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+        padding: 0;
+      }
+      @media (max-width: 560px) {
+        .checklist-body {
+          grid-template-columns: 1fr;
+        }
+      }
+      .check-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--border);
+        font-size: 13.5px;
+        color: var(--ink);
+        line-height: 1.5;
+        transition: background 0.12s;
+      }
+      .check-item:hover {
+        background: var(--do-bg);
+      }
+      .check-item:nth-child(odd) {
+        border-right: 1px solid var(--border);
+      }
+      .check-item:nth-last-child(-n + 2) {
+        border-bottom: none;
+      }
+      .ck-icon {
+        font-size: 16px;
+        color: var(--teal);
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .ck-text strong {
+        display: block;
+        font-weight: 600;
+        font-size: 13.5px;
+      }
+      .ck-text small {
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+
+      /* ─── DD RULES (for missing types) ─── */
+      .dd-rule {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        background: var(--surface);
+        margin-bottom: 16px;
+      }
+      .dd-concept {
+        font-family: var(--font-display);
+        font-size: 20px;
+        padding: 16px 24px 4px;
+        color: var(--ink);
+        border-top: 1px solid var(--border);
+      }
+      .dd-concept small {
+        display: block;
+        font-family: var(--font-body);
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 400;
+        margin-top: 4px;
+        margin-bottom: 16px;
+      }
+      .dd-header {
+        padding: 13px 20px;
+        font-size: 13px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .dd-header.blue {
+        background: #eef2ff;
+        color: #1e40af;
+        border-bottom: 2px solid var(--blue);
+      }
+      .dd-header.teal {
+        background: var(--do-bg);
+        color: var(--do-text);
+        border-bottom: 2px solid var(--teal);
+      }
+      .dd-header.amber {
+        background: #fffbeb;
+        color: #78350f;
+        border-bottom: 2px solid var(--amber);
+      }
+      .dd-body {
+        padding: 16px 20px 20px;
+      }
+      .dd-body ul {
+        list-style: none;
+      }
+      .dd-body ul li {
+        font-size: 13px;
+        color: var(--muted);
+        padding: 5px 0;
+        padding-left: 16px;
+        position: relative;
+        line-height: 1.5;
+      }
+      .dd-body ul li::before {
+        content: "→";
+        position: absolute;
+        left: 0;
+        color: var(--teal);
+        font-size: 11px;
+        top: 6px;
+      }
+
+      /* ─── TAGS ─── */
+      .tag-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .tag {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 12px;
+      }
+      .tag.use {
+        background: var(--do-bg);
+        color: var(--do-text);
+      }
+      .tag.warn {
+        background: #fffbeb;
+        color: #78350f;
+      }
+      .tag.note {
+        background: #eef2ff;
+        color: #3730a3;
+      }
+      .tag.red {
+        background: var(--dont-bg);
+        color: var(--dont-text);
+      }
+
+      /* ─── CT TIP ─── */
+      .ct-tip {
+        background: #fffbeb;
+        border-left: 3px solid var(--amber);
+        padding: 12px 14px;
+        border-radius: 0 8px 8px 0;
+        font-size: 13px;
+        color: #78350f;
+        line-height: 1.6;
+        margin-bottom: 8px;
+      }
+
+      /* ─── TWO COL GRID ─── */
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 8px;
+      }
+      @media (max-width: 640px) {
+        .two-col {
+          grid-template-columns: 1fr;
+        }
+      }
+      .three-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 8px;
+      }
+      @media (max-width: 640px) {
+        .three-col {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ─── STAT STRIP ─── */
+      .stat-strip {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+      }
+      .stat-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 22px;
+        flex: 1;
+        min-width: 120px;
+      }
+      .stat-val {
+        font-family: var(--font-display);
+        font-size: 30px;
+        color: var(--blue);
+      }
+      .stat-lbl {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      /* ─── DIVIDER ─── */
+      hr.divider {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 48px 0 0;
+      }
+
+      /* ─── FOOTER ─── */
+      .footer {
+        background: var(--mid);
+        color: rgba(255, 255, 255, 0.5);
+        text-align: center;
+        padding: 32px;
+        font-size: 13px;
+        margin-top: 80px;
+      }
+      .footer strong {
+        color: white;
+      }
+
+      /* ─── OUTLIER METHOD ─── */
+      .method-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px 22px;
+        margin-bottom: 12px;
+      }
+      .method-box h4 {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink);
+        margin-bottom: 8px;
+      }
+      .method-box p {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      .method-formula {
+        background: #f8faff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-top: 10px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--blue);
+        line-height: 1.7;
+      }
+
+      /* ─── VIZ GRID ─── */
+      .viz-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 14px;
+        margin-bottom: 8px;
+      }
+      .viz-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px 18px 16px;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+      .viz-card:hover {
+        border-color: var(--amber);
+        box-shadow: 0 4px 16px rgba(232, 146, 10, 0.08);
+      }
+      .viz-icon {
+        font-size: 24px;
+        margin-bottom: 10px;
+        display: block;
+      }
+      .viz-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+      .viz-desc {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.5;
+        margin-bottom: 8px;
+      }
+      .viz-need {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--teal);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- NAV -->
+    <nav class="nav">
+      <span class="nav-brand">Data Preparation</span>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#missing">Missing Values</a>
+      <a href="#duplikat">Duplikasi</a>
+      <a href="#outlier">Outlier</a>
+      <a href="#dtype">Tipe Data</a>
+      <a href="#konsistensi">Konsistensi</a>
+      <a href="#feature">Feature Eng.</a>
+    </nav>
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-inner">
+        <span class="hero-label">Data Preparation · Created by Sherly</span>
+        <h1>Data Preparation</h1>
+      </div>
+    </div>
+
+    <div class="page">
+      <!-- ══════════ SECTION 1 — PIPELINE ══════════ -->
+      <section class="section" id="pipeline">
+        <span class="section-eyebrow">Pipeline</span>
+        <h2 class="section-title">Pipeline Data Preparation</h2>
+        <p class="section-sub">
+          Urutan tahapan standar dalam pipeline data preparation. Setiap tahap
+          memiliki tujuan spesifik dan harus dijalankan secara berurutan.
+        </p>
+
+        <div class="pipeline">
+          <div class="pipe-step">
+            <span class="pipe-num">1</span>
+            <div class="pipe-name">Data Understanding</div>
+            <div class="pipe-desc">
+              Eksplorasi struktur, tipe data, dan profil awal
+            </div>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">2</span>
+            <div class="pipe-name">Handle Missing</div>
+            <div class="pipe-desc">
+              Identifikasi &amp; tangani nilai kosong/null
+            </div>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">3</span>
+            <div class="pipe-name">Remove Duplicates</div>
+            <div class="pipe-desc">Deteksi &amp; hapus baris terduplikasi</div>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">4</span>
+            <div class="pipe-name">Outlier Detection</div>
+            <div class="pipe-desc">
+              Temukan &amp; putuskan penanganan nilai ekstrem
+            </div>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">5</span>
+            <div class="pipe-name">Data Type Fix</div>
+            <div class="pipe-desc">Pastikan tipe data tiap kolom tepat</div>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">6</span>
+            <div class="pipe-name">Consistency</div>
+            <div class="pipe-desc">
+              Seragamkan format, kategori, dan nilai teks
+            </div>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">7</span>
+            <div class="pipe-name">Feature Eng.</div>
+            <div class="pipe-desc">Buat kolom baru yang lebih informatif</div>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">8</span>
+            <div class="pipe-name">Export</div>
+            <div class="pipe-desc">Ekspor data bersih</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <!-- ══════════ SECTION 2 — MISSING VALUES ══════════ -->
+      <section class="section" id="missing">
+        <span class="section-eyebrow">Tahap 02</span>
+        <h2 class="section-title">Handling Missing Values</h2>
+        <p class="section-sub">
+          Missing values adalah nilai yang tidak ada atau kosong dalam dataset.
+          Terdapat tiga jenis yang perlu dipahami sebelum menentukan strategi
+          penanganannya.
+        </p>
+
+        <div class="three-col" style="margin-bottom: 28px">
+          <div class="dd-rule" style="margin-bottom: 0">
+            <div class="dd-header blue">
+              MCAR — Missing Completely at Random
+            </div>
+            <div class="dd-body">
+              <p
+                style="
+                  font-size: 13px;
+                  color: var(--muted);
+                  margin-bottom: 10px;
+                "
+              >
+                Nilai hilang secara acak penuh, tidak berhubungan dengan
+                variabel lain.
+              </p>
+              <ul>
+                <li>Aman untuk dihapus (listwise deletion)</li>
+                <li>Imputasi mean / median / modus</li>
+              </ul>
+            </div>
+          </div>
+          <div class="dd-rule" style="margin-bottom: 0">
+            <div class="dd-header amber">MAR — Missing at Random</div>
+            <div class="dd-body">
+              <p
+                style="
+                  font-size: 13px;
+                  color: var(--muted);
+                  margin-bottom: 10px;
+                "
+              >
+                Nilai hilang berkaitan dengan variabel lain yang terukur.
+              </p>
+              <ul>
+                <li>Imputasi dengan kelompok yang relevan</li>
+                <li>Regression imputation</li>
+              </ul>
+            </div>
+          </div>
+          <div class="dd-rule" style="margin-bottom: 0">
+            <div class="dd-header teal">MNAR — Missing Not at Random</div>
+            <div class="dd-body">
+              <p
+                style="
+                  font-size: 13px;
+                  color: var(--muted);
+                  margin-bottom: 10px;
+                "
+              >
+                Nilai hilang berkaitan langsung dengan nilai itu sendiri.
+              </p>
+              <ul>
+                <li>Perlu domain knowledge</li>
+                <li>Pertimbangkan kategori "Unknown"</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <h3
+          style="
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 400;
+            margin-bottom: 16px;
+          "
+        >
+          Strategi Penanganan
+        </h3>
+        <table class="when-table">
+          <thead>
+            <tr>
+              <th>Metode</th>
+              <th>Kapan Digunakan</th>
+              <th>Keuntungan</th>
+              <th>Kekurangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-label">Drop Row</td>
+              <td class="col-muted">
+                Missing &lt;5%, MCAR, kolom bukan kritis
+              </td>
+              <td class="col-teal">Simpel, data tetap akurat</td>
+              <td class="col-red">Kehilangan data, bias jika banyak</td>
+            </tr>
+            <tr>
+              <td class="col-label">Drop Column</td>
+              <td class="col-muted">Missing &gt;50–70%, kolom tidak penting</td>
+              <td class="col-teal">Mengurangi noise</td>
+              <td class="col-red">Kehilangan informasi permanen</td>
+            </tr>
+            <tr>
+              <td class="col-label">Mean / Median Imputation</td>
+              <td class="col-muted">Data numerik, distribusi normal/skewed</td>
+              <td class="col-teal">Simpel, mempertahankan distribusi</td>
+              <td class="col-red">Mengurangi variance</td>
+            </tr>
+            <tr>
+              <td class="col-label">Modus Imputation</td>
+              <td class="col-muted">Data kategorik</td>
+              <td class="col-teal">Simpel, hasil masuk akal</td>
+              <td class="col-red">Over-represent kategori terbanyak</td>
+            </tr>
+            <tr>
+              <td class="col-label">Forward / Backward Fill</td>
+              <td class="col-muted">Data time series berurutan</td>
+              <td class="col-teal">Menjaga kontinuitas waktu</td>
+              <td class="col-red">Tidak cocok data non-urut</td>
+            </tr>
+            <tr>
+              <td class="col-label">Label "Unknown"</td>
+              <td class="col-muted">
+                Kolom kategorik dengan makna saat kosong
+              </td>
+              <td class="col-teal">Transparan, tidak membuang data</td>
+              <td class="col-red">Menambah kategori baru</td>
+            </tr>
+            <tr>
+              <td class="col-label">KNN / Model-based</td>
+              <td class="col-muted">Dataset besar, ada pola kompleks</td>
+              <td class="col-teal">Akurasi tinggi</td>
+              <td class="col-red">Kompleks, lambat</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="ct-tip" style="margin-top: 16px">
+          <strong>Panduan Threshold:</strong> &nbsp;
+          <strong style="color: var(--teal)">0–5%</strong> missing → aman
+          dihapus atau imputasi sederhana &nbsp;|&nbsp;
+          <strong style="color: var(--amber)">5–30%</strong> → imputasi dengan
+          metode yang tepat &nbsp;|&nbsp;
+          <strong style="color: var(--red)">&gt;30%</strong> → evaluasi apakah
+          kolom perlu dipertahankan
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <!-- ══════════ SECTION 3 — DUPLIKASI ══════════ -->
+      <section class="section" id="duplikat">
+        <span class="section-eyebrow">Tahap 03</span>
+        <h2 class="section-title">Duplikasi Data</h2>
+        <p class="section-sub">
+          Duplikasi terjadi ketika satu entitas yang sama terekam lebih dari
+          sekali. Penting untuk memahami jenis duplikasi sebelum mengambil
+          tindakan.
+        </p>
+
+        <div class="two-col" style="margin-bottom: 24px">
+          <div>
+            <table class="when-table">
+              <thead>
+                <tr>
+                  <th>Jenis Duplikasi</th>
+                  <th>Penjelasan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="col-label">Exact Duplicate</td>
+                  <td class="col-muted">
+                    Semua kolom identik. Paling mudah dideteksi dan dihapus.
+                  </td>
+                </tr>
+                <tr>
+                  <td class="col-label">Partial Duplicate</td>
+                  <td class="col-muted">
+                    Sebagian kolom sama, ID sama tapi timestamp berbeda. Perlu
+                    konteks bisnis.
+                  </td>
+                </tr>
+                <tr>
+                  <td class="col-label">Near-Duplicate</td>
+                  <td class="col-muted">
+                    Nilai mirip tapi tidak identik, ejaan berbeda, format
+                    berbeda.
+                  </td>
+                </tr>
+                <tr>
+                  <td class="col-label">Legitimate Multiple</td>
+                  <td class="col-muted">
+                    Bukan duplikasi sejati, 1 pelanggan bisa punya banyak
+                    transaksi. Jangan dihapus!
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="checklist-wrap">
+              <div class="checklist-head">
+                <h3>Langkah Deteksi</h3>
+                <p>Urutan kerja saat menemukan duplikasi</p>
+              </div>
+              <div style="padding: 0">
+                <div class="check-item" style="border-right: none">
+                  <span class="ck-icon">✦</span>
+                  <div class="ck-text">
+                    <strong>Identifikasi Primary Key</strong
+                    ><small>Tentukan kolom yang seharusnya unik</small>
+                  </div>
+                </div>
+                <div class="check-item" style="border-right: none">
+                  <span class="ck-icon">✦</span>
+                  <div class="ck-text">
+                    <strong>Hitung duplikasi</strong
+                    ><small>Bandingkan total baris vs baris unik</small>
+                  </div>
+                </div>
+                <div class="check-item" style="border-right: none">
+                  <span class="ck-icon">✦</span>
+                  <div class="ck-text">
+                    <strong>Analisis penyebab</strong
+                    ><small>Sistem, proses, atau data valid?</small>
+                  </div>
+                </div>
+                <div
+                  class="check-item"
+                  style="border-right: none; border-bottom: none"
+                >
+                  <span class="ck-icon">✦</span>
+                  <div class="ck-text">
+                    <strong>Putuskan strategi</strong
+                    ><small
+                      >Keep first/last, merge, atau dokumentasi
+                      one-to-many</small
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="highlight-box teal">
+          Duplikasi tidak selalu berarti error. Di platform e-commerce, satu No.
+          Pesanan sering memiliki lebih dari satu baris karena berisi lebih dari
+          satu produk. Ini adalah pola <strong>one-to-many</strong> yang valid
+          dan perlu didokumentasikan, bukan dihapus.
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <!-- ══════════ SECTION 4 — OUTLIER ══════════ -->
+      <section class="section" id="outlier">
+        <span class="section-eyebrow">Tahap 04</span>
+        <h2 class="section-title">Deteksi &amp; Penanganan Outlier</h2>
+        <p class="section-sub">
+          Outlier adalah nilai yang jauh berbeda dari sebagian besar data. Tidak
+          selalu buruk — outlier bisa menjadi insight penting atau indikator
+          error data.
+        </p>
+
+        <div class="three-col" style="margin-bottom: 28px">
+          <div class="method-box">
+            <h4>IQR Method</h4>
+            <p>
+              Metode paling umum. Mendeteksi outlier berdasarkan jarak dari
+              kuartil.
+            </p>
+            <div class="method-formula">
+              Q1 = Persentil 25%<br />
+              Q3 = Persentil 75%<br />
+              IQR = Q3 – Q1<br />
+              Lower = Q1 – 1.5 × IQR<br />
+              Upper = Q3 + 1.5 × IQR
+            </div>
+          </div>
+          <div class="method-box">
+            <h4>Z-Score Method</h4>
+            <p>
+              Mengukur berapa standar deviasi sebuah nilai dari mean. Cocok
+              untuk data berdistribusi normal.
+            </p>
+            <div class="method-formula">
+              Z = (x – μ) / σ<br /><br />
+              |Z| &gt; 3 → umumnya<br />dianggap outlier
+            </div>
+          </div>
+          <div class="method-box">
+            <h4>Visual Method</h4>
+            <p>
+              Menggunakan visualisasi untuk mendeteksi outlier secara intuitif
+              dan langsung.
+            </p>
+            <div class="method-formula">
+              Box Plot<br />
+              Scatter Plot<br />
+              Histogram
+            </div>
+          </div>
+        </div>
+
+        <h3
+          style="
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 400;
+            margin-bottom: 16px;
+          "
+        >
+          Strategi Penanganan
+        </h3>
+        <table class="when-table">
+          <thead>
+            <tr>
+              <th>Strategi</th>
+              <th>Penjelasan</th>
+              <th>Kapan Digunakan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-label">Keep (Pertahankan)</td>
+              <td class="col-muted">Tidak dilakukan apa-apa</td>
+              <td class="col-muted">
+                Outlier adalah data valid &amp; bermakna (e.g. transaksi besar)
+              </td>
+            </tr>
+            <tr>
+              <td class="col-label">Remove (Hapus)</td>
+              <td class="col-muted">Drop baris yang mengandung outlier</td>
+              <td class="col-muted">
+                Outlier adalah error data yang jelas, jumlahnya sedikit
+              </td>
+            </tr>
+            <tr>
+              <td class="col-label">Cap / Winsorize</td>
+              <td class="col-muted">Ganti outlier dengan nilai batas</td>
+              <td class="col-muted">
+                Ingin mempertahankan jumlah data, distribusi tetap wajar
+              </td>
+            </tr>
+            <tr>
+              <td class="col-label">Transform (Log/Sqrt)</td>
+              <td class="col-muted">
+                Transformasi kolom untuk mereduksi skewness
+              </td>
+              <td class="col-muted">Data sangat right-skewed</td>
+            </tr>
+            <tr>
+              <td class="col-label">Binning</td>
+              <td class="col-muted">
+                Grouping nilai ke dalam interval/kategori
+              </td>
+              <td class="col-muted">
+                Outlier tidak ekstrem, ingin tetap gunakan nilai asli
+              </td>
+            </tr>
+            <tr>
+              <td class="col-label">Separate Analysis</td>
+              <td class="col-muted">
+                Analisis outlier secara terpisah sebagai segmen khusus
+              </td>
+              <td class="col-muted">Outlier mewakili segmen bisnis berbeda</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="ct-tip" style="margin-top: 16px">
+          <strong>Guideline:</strong> Selalu tanyakan:
+          <em>"Apakah nilai ini error atau memang terjadi?"</em> Outlier dalam
+          penjualan bisa berarti pelanggan premium. Outlier dalam usia bisa
+          berarti kesalahan input. Domain knowledge sangat menentukan keputusan.
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <!-- ══════════ SECTION 5 — DATA TYPES ══════════ -->
+      <section class="section" id="dtype">
+        <span class="section-eyebrow">Tahap 05</span>
+        <h2 class="section-title">Perbaikan Tipe Data</h2>
+        <p class="section-sub">
+          Tipe data yang salah adalah sumber kesalahan paling umum. Tanggal yang
+          tersimpan sebagai teks tidak bisa difilter by date di berbagai tools
+          visual analytics. Angka tersimpan sebagai string tidak bisa
+          dijumlahkan.
+        </p>
+
+        <table class="when-table" style="margin-bottom: 24px">
+          <thead>
+            <tr>
+              <th>Tipe Data</th>
+              <th>Deskripsi</th>
+              <th>Contoh</th>
+              <th>Di Tableau</th>
+              <th>Kesalahan Umum</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-label">Integer / Float</td>
+              <td class="col-muted">Angka bulat atau desimal</td>
+              <td class="col-muted">Harga, Qty, Berat</td>
+              <td class="col-blue">Measure (dapat diagregasi)</td>
+              <td class="col-red">Tersimpan sebagai string "10,000"</td>
+            </tr>
+            <tr>
+              <td class="col-label">String / Text</td>
+              <td class="col-muted">Teks bebas atau kategorik</td>
+              <td class="col-muted">Nama produk, kota, status</td>
+              <td class="col-blue">Dimension (untuk filter/group)</td>
+              <td class="col-red">Angka ID disimpan sebagai int</td>
+            </tr>
+            <tr>
+              <td class="col-label">Date / Datetime</td>
+              <td class="col-muted">Tanggal dan waktu</td>
+              <td class="col-muted">Waktu pesanan, tanggal selesai</td>
+              <td class="col-blue">Date dimension, drill-down</td>
+              <td class="col-red">"2024-01-05" tersimpan sebagai string</td>
+            </tr>
+            <tr>
+              <td class="col-label">Boolean</td>
+              <td class="col-muted">Nilai benar/salah</td>
+              <td class="col-muted">is_cancelled, has_voucher</td>
+              <td class="col-blue">Dimension (True/False filter)</td>
+              <td class="col-red">Tersimpan sebagai "Yes"/"No" string</td>
+            </tr>
+            <tr>
+              <td class="col-label">Category / Enum</td>
+              <td class="col-muted">String dengan nilai terbatas</td>
+              <td class="col-muted">Status pesanan, metode bayar</td>
+              <td class="col-blue">Dimension, efisien dari string</td>
+              <td class="col-red">Inkonsistensi kapitalisasi</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="errors-grid">
+          <div class="error-card">
+            <span class="error-num">WATCH OUT</span>
+            <div class="error-title">Kolom ID sebagai Numerik</div>
+            <div class="error-desc">
+              ID pelanggan, ID pesanan — meski berisi angka, jangan simpan
+              sebagai integer. Beberapa tools visualisasi akan mencoba
+              menjumlahkannya.
+            </div>
+            <div class="error-fix">Simpan sebagai String/Text</div>
+          </div>
+          <div class="error-card">
+            <span class="error-num">COMMON ISSUE</span>
+            <div class="error-title">Tanggal sebagai String</div>
+            <div class="error-desc">
+              Format "05/01/2024" tidak otomatis dikenali sebagai tanggal. Perlu
+              konversi eksplisit untuk time-series chart.
+            </div>
+            <div class="error-fix">Konversi ke format ISO YYYY-MM-DD</div>
+          </div>
+          <div class="error-card">
+            <span class="error-num">BEST PRACTICE</span>
+            <div class="error-title">Format Standar</div>
+            <div class="error-desc">
+              Gunakan ISO 8601 untuk tanggal. Pastikan separator desimal
+              konsisten. Hindari angka dengan pemisah ribuan di cell.
+            </div>
+            <div class="error-fix">YYYY-MM-DD untuk semua tanggal</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <!-- ══════════ SECTION 6 — KONSISTENSI ══════════ -->
+      <section class="section" id="konsistensi">
+        <span class="section-eyebrow">Tahap 06</span>
+        <h2 class="section-title">Konsistensi &amp; Standardisasi</h2>
+        <p class="section-sub">
+          Data dari sumber berbeda atau hasil input manual sering memiliki
+          inkonsistensi format yang tidak terlihat langsung tapi sangat
+          berpengaruh pada analisis.
+        </p>
+
+        <div class="three-col">
+          <div class="formula-card">
+            <div class="formula-label">Teks</div>
+            <div
+              class="formula-main"
+              style="
+                font-size: 13px;
+                font-family: var(--font-body);
+                font-weight: 600;
+              "
+            >
+              Standardisasi Case
+            </div>
+            <div class="formula-desc">
+              "jakarta" / "Jakarta" / "JAKARTA" → pilih satu format<br /><br />
+              Trim whitespace di awal/akhir string<br /><br />
+              Hapus karakter khusus yang tidak perlu
+            </div>
+            <div class="tag-group">
+              <span class="tag note">.strip()</span>
+              <span class="tag note">.lower()</span>
+              <span class="tag note">.title()</span>
+            </div>
+          </div>
+          <div class="formula-card">
+            <div class="formula-label">Kategori</div>
+            <div
+              class="formula-main"
+              style="
+                font-size: 13px;
+                font-family: var(--font-body);
+                font-weight: 600;
+              "
+            >
+              Nilai Kategorik
+            </div>
+            <div class="formula-desc">
+              Mapping kategori sinonim ke satu label<br /><br />
+              Identifikasi typo ("Selesai" vs "selesai ")<br /><br />
+              Konsistensi pemberian label kategori baru
+            </div>
+            <div class="tag-group">
+              <span class="tag use">mapping</span>
+              <span class="tag use">replace</span>
+            </div>
+          </div>
+          <div class="formula-card">
+            <div class="formula-label">Format</div>
+            <div
+              class="formula-main"
+              style="
+                font-size: 13px;
+                font-family: var(--font-body);
+                font-weight: 600;
+              "
+            >
+              Angka &amp; Tanggal
+            </div>
+            <div class="formula-desc">
+              Satuan yang konsisten (gr vs gram vs kg)<br /><br />
+              Format tanggal seragam (DD/MM/YYYY → YYYY-MM-DD)<br /><br />
+              Angka tanpa simbol Rp, % di dalam cell numerik
+            </div>
+            <div class="tag-group">
+              <span class="tag warn">parse</span>
+              <span class="tag warn">convert</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <!-- ══════════ SECTION 7 — FEATURE ENGINEERING ══════════ -->
+      <section class="section" id="feature">
+        <span class="section-eyebrow">Tahap 07</span>
+        <h2 class="section-title">Feature Engineering</h2>
+        <p class="section-sub">
+          Proses membuat kolom baru yang lebih informatif dari kolom yang sudah
+          ada. Langkah yang membedakan analisis biasa dengan analisis yang
+          menghasilkan insight mendalam.
+        </p>
+
+        <table class="when-table">
+          <thead>
+            <tr>
+              <th>Jenis Feature</th>
+              <th>Contoh Transformasi</th>
+              <th>Use Case</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-label">Ekstraksi Datetime</td>
+              <td class="col-muted">
+                Dari timestamp → Jam, Hari, Bulan, Tahun, Day-of-Week, Quarter
+              </td>
+              <td class="col-teal">
+                Analisis pola temporal, seasonality, peak hours
+              </td>
+            </tr>
+            <tr>
+              <td class="col-label">Kalkulasi Durasi</td>
+              <td class="col-muted">
+                Selisih dua tanggal → waktu proses, waktu tunggu, SLA compliance
+              </td>
+              <td class="col-teal">
+                Performance monitoring, lead time analysis
+              </td>
+            </tr>
+            <tr>
+              <td class="col-label">Binning / Bucketing</td>
+              <td class="col-muted">
+                Umur → Remaja/Dewasa/Senior &nbsp;|&nbsp; Harga →
+                Murah/Sedang/Mahal
+              </td>
+              <td class="col-teal">Segmentasi pelanggan, klasifikasi produk</td>
+            </tr>
+            <tr>
+              <td class="col-label">Aggregasi</td>
+              <td class="col-muted">
+                Total pembelian per pelanggan, frekuensi order per bulan
+              </td>
+              <td class="col-teal">Customer value analysis, RFM</td>
+            </tr>
+            <tr>
+              <td class="col-label">Flag / Indikator</td>
+              <td class="col-muted">
+                is_repeat_buyer, is_discounted, is_high_value
+              </td>
+              <td class="col-teal">
+                Segmentasi biner, filter cepat di dashboard
+              </td>
+            </tr>
+            <tr>
+              <td class="col-label">Ratio / Proporsi</td>
+              <td class="col-muted">
+                Diskon % = Diskon / Harga Awal &nbsp;|&nbsp; Profit Margin
+              </td>
+              <td class="col-teal">Analisis efisiensi, perbandingan</td>
+            </tr>
+            <tr>
+              <td class="col-label">Text Parsing</td>
+              <td class="col-muted">
+                Ekstrak kota dari alamat lengkap, ekstrak SKU dari nama produk
+              </td>
+              <td class="col-teal">Geospasial, product taxonomy</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <hr class="divider" />
+    </div>
+
+    <footer class="footer">
+      <strong>Data Preparation Created by Sherly Santiadi</strong>
+    </footer>
+  </body>
+</html>
